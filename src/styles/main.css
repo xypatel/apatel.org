@@ -1,0 +1,259 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Masthead */
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: max(24px, env(safe-area-inset-top)) max(30px, env(safe-area-inset-right)) 0
+    max(30px, env(safe-area-inset-left));
+}
+
+.signature {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 460;
+  font-variation-settings: 'opsz' 28;
+  line-height: 1;
+  letter-spacing: -0.008em;
+  color: var(--fg);
+  text-decoration: none;
+  user-select: none;
+}
+
+a.signature:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+
+.links {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 22px;
+}
+
+.link {
+  position: relative;
+  display: inline-block;
+  padding: 4px 0;
+  font-size: 0.8125rem;
+  font-weight: 430;
+  letter-spacing: 0.01em;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 0.24s ease;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.6;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s var(--ease-out-expo);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--fg);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.link--static {
+  color: var(--fg-subtle);
+}
+
+.link--static::after {
+  display: none;
+}
+
+.link:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* The surface */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.surface-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100vmin;
+  height: 100vmin;
+  margin: auto;
+  overflow: visible;
+  fill: none;
+  stroke-width: 14.4;
+}
+
+/* Without WebGL, the mark the favicon uses: flat ink, the falling cord over the rising one. */
+.surface-fallback .field {
+  fill: var(--underprint);
+}
+
+.surface-fallback .gap {
+  stroke: var(--bg);
+  stroke-width: 17.4;
+}
+
+.surface-fallback .ink {
+  stroke: var(--fg);
+}
+
+html[data-webgl='false'] .surface {
+  display: none;
+}
+
+html[data-webgl='false'] .surface-fallback {
+  display: block;
+}
+
+/* Corner controls */
+.controls {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: var(--btn-bg);
+  color: var(--fg-subtle);
+  opacity: 0.7;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  transition:
+    opacity 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.2s var(--ease-spring);
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible,
+.icon-btn[aria-expanded='true'] {
+  opacity: 1;
+  color: var(--fg);
+  border-color: var(--hairline-strong);
+  background: var(--btn-bg-hover);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root[data-theme='light'] .icon-sun,
+:root[data-theme='dark'] .icon-moon {
+  display: none;
+}
+
+/* Clean capture for the share image */
+html[data-capture='true'] .controls,
+html[data-capture='true'] .links {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn,
+  .link,
+  .link::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .masthead {
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0
+      max(20px, env(safe-area-inset-left));
+  }
+
+  .links {
+    gap: 18px;
+  }
+
+  .controls {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}

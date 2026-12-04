@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Axay</title>
+    <meta name="description" content="X marks the spot." />
+    <meta name="theme-color" content="#edf2f4" />
+    <link rel="canonical" href="https://apatel.org/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://apatel.org/" />
+    <meta property="og:title" content="Axay" />
+    <meta property="og:description" content="X marks the spot." />
+    <meta property="og:image" content="https://apatel.org/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Axay" />
+    <meta name="twitter:description" content="X marks the spot." />
+    <meta name="twitter:image" content="https://apatel.org/og-image.jpg" />
+
+    <script>
+      (function () {
+        var d = document.documentElement;
+        var p = new URLSearchParams(location.search);
+        if (p.get('capture') === '1') d.dataset.capture = 'true';
+        var q = p.get('theme');
+        var t = q === 'light' || q === 'dark' ? q : null;
+        if (!t) {
+          try {
+            t = localStorage.getItem('apatel-theme');
+          } catch (_) {}
+        }
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.content = t === 'dark' ? '#090f1d' : '#edf2f4';
+      })();
+    </script>
+    <noscript>
+      <style>
+        .surface-fallback { display: block; }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <header class="masthead">
+      <h1 class="signature">Axay</h1>
+      <nav class="links" aria-label="Elsewhere">
+        <a
+          href="https://www.linkedin.com/in/axay-patel/"
+          class="link"
+          target="_blank"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+      </nav>
+    </header>
+
+    <main class="stage">
+      <canvas
+        id="surface"
+        class="surface"
+        role="img"
+        aria-label="An engraving in blue and teal ink: two cords crossing in an X"
+      ></canvas>
+      <svg class="surface-fallback" viewBox="-50 -50 100 100" aria-hidden="true">
+        <path class="field" d="M0 0-107-150H107ZM0 0-107 150H107Z" />
+        <path class="gap" d="M-107 150 107-150" />
+        <path class="ink" d="M-107 150 107-150" />
+        <path class="gap" d="M-107-150 107 150" />
+        <path class="ink" d="M-107-150 107 150" />
+      </svg>
+    </main>
+
+    <div class="controls">
+      <button
+        type="button"
+        id="theme-toggle"
+        class="icon-btn"
+        aria-label="Toggle theme"
+        title="Toggle theme"
+      >
+        <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+          <circle cx="8" cy="8" r="3" />
+          <line x1="8" y1="1.8" x2="8" y2="3.1" />
+          <line x1="8" y1="12.9" x2="8" y2="14.2" />
+          <line x1="1.8" y1="8" x2="3.1" y2="8" />
+          <line x1="12.9" y1="8" x2="14.2" y2="8" />
+          <line x1="3.6" y1="3.6" x2="4.5" y2="4.5" />
+          <line x1="11.5" y1="11.5" x2="12.4" y2="12.4" />
+          <line x1="12.4" y1="3.6" x2="11.5" y2="4.5" />
+          <line x1="4.5" y1="11.5" x2="3.6" y2="12.4" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13.2 9.8A5.4 5.4 0 0 1 6.2 2.8a5.4 5.4 0 1 0 7 7Z" />
+        </svg>
+      </button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light dark;
+
+  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Paper and blue ink, as printed by the engraving. */
+  --bg: #edf2f4;
+  --fg: #172461;
+  --fg-muted: oklch(0.37 0.085 268);
+  --fg-subtle: oklch(0.47 0.06 268);
+
+  --hairline: oklch(0.29 0.11 268 / 0.14);
+  --hairline-strong: oklch(0.29 0.11 268 / 0.3);
+
+  --btn-bg: oklch(0.96 0.008 220 / 0.72);
+  --btn-bg-hover: oklch(0.985 0.006 220 / 0.94);
+
+  --accent: #172461;
+  --underprint: #d4e4e7;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Night stock and pale ink. */
+  --bg: #090f1d;
+  --fg: #d1ddf5;
+  --fg-muted: oklch(0.82 0.035 265);
+  --fg-subtle: oklch(0.7 0.035 265);
+
+  --hairline: oklch(0.9 0.03 265 / 0.14);
+  --hairline-strong: oklch(0.9 0.03 265 / 0.3);
+
+  --btn-bg: oklch(0.17 0.035 268 / 0.62);
+  --btn-bg-hover: oklch(0.22 0.04 268 / 0.9);
+
+  --accent: #d1ddf5;
+  --underprint: #112431;
+}
