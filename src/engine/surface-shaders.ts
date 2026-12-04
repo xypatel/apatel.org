@@ -13,6 +13,8 @@ void main() {
  * engraved as helical lines whose weight models its form, the falling cord
  * laid over the rising one. They divide the page into four fields: a guilloché
  * net above and below, fine waves to either side, printed in a second, paler ink.
+ * Over time the cords turn on their axes and the underprint drifts; at uTime = 0
+ * it is the still print.
  */
 export const SURFACE_FRAG = /* glsl */ `#version 300 es
 precision highp float;
@@ -23,6 +25,7 @@ uniform vec2 uResolution;
 uniform float uTheme;     // 0 = paper, 1 = night
 uniform float uLineWidth; // engraved line width, in drawing-buffer pixels
 uniform float uDensity;   // scales the underprint with the viewport so lines stay fine
+uniform float uTime;      // seconds; zero draws the still print
 
 const float PI = 3.14159265;
 
@@ -58,8 +61,9 @@ float engrave(float f, float gpx, float w) {
 
 // A cord seen side-on, engraved as helical lines. The near lines swell where the
 // cord turns away from a light at the upper left, the way an engraver models
-// form; the far lines show through, finer and fainter.
-float cord(vec2 p, vec2 dir, float px, float w) {
+// form; the far lines show through, finer and fainter. Turning the cord by spin
+// radians carries its lines along it, as a rope's strands travel when it turns.
+float cord(vec2 p, vec2 dir, float spin, float px, float w) {
   vec2 across = vec2(-dir.y, dir.x);
   float u = dot(p, dir);
   float v = dot(p, across);
@@ -73,30 +77,36 @@ float cord(vec2 p, vec2 dir, float px, float w) {
   float gpx = sqrt(TWIST * TWIST + 1.0 / (HALF_WIDTH * HALF_WIDTH * c * c)) / spacing * px;
 
   float lit = max(dot(vec3(across * s, c), normalize(vec3(-0.55, 0.6, 0.6))), 0.0);
-  float near = engrave((a - TWIST * u) / spacing, gpx, w * mix(2.2, 0.45, lit));
-  float far = engrave((PI - a - TWIST * u) / spacing, gpx, w * 0.6) * 0.6 * (1.0 - 0.6 * lit);
+  float near = engrave((a - TWIST * u - spin) / spacing, gpx, w * mix(2.2, 0.45, lit));
+  float far = engrave((PI - a - TWIST * u - spin) / spacing, gpx, w * 0.6) * 0.6 * (1.0 - 0.6 * lit);
   float edge = 1.0 - smoothstep(-0.5, 0.5, (HALF_WIDTH - abs(v)) / px - 1.0);
   return max(max(near, far), edge) * inside;
 }
 
+// One family of lobed rings, its lobes turned by phase.
+float rings(vec2 p, float r, float th, float sign, float phase, float pitch, float px, float w) {
+  float lobes = 24.0;
+  float amp = 2.4 * smoothstep(0.02, 0.22, r);
+  vec2 er = p / max(r, 1e-4);
+  vec2 et = vec2(-er.y, er.x) * amp * lobes * cos(lobes * th + phase) / max(r, 1e-4);
+  return engrave(r * pitch + sign * amp * sin(lobes * th + phase), length(er * pitch + sign * et) * px, w);
+}
+
 // Two families of lobed rings that weave into a net, centred on the crossing.
+// They turn against each other, so the weave slowly re-forms.
 float net(vec2 p, float px, float w) {
   float r = length(p);
   float th = atan(p.y, p.x);
   float pitch = 150.0 * uDensity;
-  float lobes = 24.0;
-  float amp = 2.4 * smoothstep(0.02, 0.22, r);
-  vec2 er = p / max(r, 1e-4);
-  vec2 et = vec2(-er.y, er.x) * amp * lobes * cos(lobes * th) / max(r, 1e-4);
-  float wave = amp * sin(lobes * th);
-  return max(engrave(r * pitch + wave, length(er * pitch + et) * px, w),
-             engrave(r * pitch - wave, length(er * pitch - et) * px, w));
+  float turn = uTime * 0.045;
+  return max(rings(p, r, th, 1.0, turn, pitch, px, w),
+             rings(p, r, th, -1.0, -turn, pitch, px, w));
 }
 
-// Fine vertical waves.
+// Fine vertical waves, travelling slowly upward.
 float waves(vec2 p, float px, float w) {
   float k = 210.0 * uDensity;
-  float ph = p.y * 11.0 + sin(p.x * 4.0) * 2.0;
+  float ph = p.y * 11.0 + sin(p.x * 4.0) * 2.0 - uTime * 0.06;
   float f = (p.x + 0.016 * sin(ph)) * k;
   return engrave(f, length(vec2(1.0, 0.176 * cos(ph))) * k * px, w);
 }
@@ -111,8 +121,9 @@ void main() {
   float sdRising = abs(dot(p, vec2(-RISING.y, RISING.x))) - HALF_WIDTH;
   float gap = GAP_PX * px;
 
-  float lines = max(cord(p, falling, px, w),
-                    cord(p, RISING, px, w) * smoothstep(gap - px, gap + px, sdFalling));
+  // The cords turn slowly and at different rates, so they never fall into step.
+  float lines = max(cord(p, falling, uTime * 0.025, px, w),
+                    cord(p, RISING, -uTime * 0.019, px, w) * smoothstep(gap - px, gap + px, sdFalling));
 
   // Above and below the crossing take the net; either side takes the waves.
   bool vertical = dot(p, vec2(-RISING.y, RISING.x)) * dot(p, vec2(-falling.y, falling.x)) > 0.0;

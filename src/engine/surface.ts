@@ -8,10 +8,13 @@ const LINE_WIDTH = 0.7;
 const DESIGN_SIZE = 900;
 /** Caps the drawing buffer on very large displays. */
 const MAX_PIXELS = 8_000_000;
+/** The motion is slow, so a modest frame rate keeps it smooth and spares the battery. */
+const FPS = 30;
 
 /**
- * Draws the engraved page once, and again only when its size or theme changes.
- * Nothing animates.
+ * Draws the engraved page. The cords turn and the underprint drifts, slowly;
+ * with reduced motion, or when capturing the share image, it is drawn once and
+ * again only when its size or theme changes.
  */
 export class Surface {
   private readonly canvas: HTMLCanvasElement;
@@ -21,9 +24,16 @@ export class Surface {
   private uTheme: WebGLUniformLocation | null = null;
   private uLineWidth: WebGLUniformLocation | null = null;
   private uDensity: WebGLUniformLocation | null = null;
+  private uTime: WebGLUniformLocation | null = null;
   private theme: Theme;
   private scale = 1;
   private shortSide = DESIGN_SIZE;
+
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private readonly capture = document.documentElement.dataset.capture === 'true';
+  private readonly origin = performance.now();
+  private frame = 0;
+  private lastFrame = -Infinity;
 
   constructor(canvas: HTMLCanvasElement, theme: Theme) {
     this.canvas = canvas;
@@ -34,14 +44,24 @@ export class Surface {
       this.resize();
       this.render();
     }).observe(canvas);
-    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.stop();
+    });
     canvas.addEventListener('webglcontextrestored', () => {
       this.initGL();
       this.render();
+      this.start();
+    });
+    this.reducedMotion.addEventListener('change', () => {
+      this.stop();
+      this.render();
+      this.start();
     });
 
     this.resize();
     this.render();
+    this.start();
   }
 
   public isSupported(): boolean {
@@ -52,6 +72,27 @@ export class Surface {
     this.theme = theme;
     this.render();
   }
+
+  private get moving(): boolean {
+    return !this.capture && !this.reducedMotion.matches;
+  }
+
+  private start(): void {
+    if (this.moving && !this.frame) this.frame = requestAnimationFrame(this.tick);
+  }
+
+  private stop(): void {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
+
+  // requestAnimationFrame already pauses in background tabs.
+  private readonly tick = (now: number): void => {
+    this.frame = requestAnimationFrame(this.tick);
+    if (now - this.lastFrame < 1000 / FPS - 4) return;
+    this.lastFrame = now;
+    this.render();
+  };
 
   private initGL(): boolean {
     const gl = this.canvas.getContext('webgl2', {
@@ -72,6 +113,7 @@ export class Surface {
     this.uTheme = gl.getUniformLocation(program, 'uTheme');
     this.uLineWidth = gl.getUniformLocation(program, 'uLineWidth');
     this.uDensity = gl.getUniformLocation(program, 'uDensity');
+    this.uTime = gl.getUniformLocation(program, 'uTime');
     gl.bindVertexArray(gl.createVertexArray());
     return true;
   }
@@ -96,6 +138,7 @@ export class Surface {
     gl.uniform1f(this.uTheme, this.theme === 'dark' ? 1 : 0);
     gl.uniform1f(this.uLineWidth, LINE_WIDTH * this.scale);
     gl.uniform1f(this.uDensity, Math.min(Math.max(this.shortSide / DESIGN_SIZE, 0.55), 1.3));
+    gl.uniform1f(this.uTime, this.moving ? (performance.now() - this.origin) / 1000 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
